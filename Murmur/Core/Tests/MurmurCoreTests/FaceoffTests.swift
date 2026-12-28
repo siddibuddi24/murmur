@@ -8,7 +8,7 @@ import Testing
         ("My flight lands at 645 at gate B12.", "My flight lands at 6:45 at gate B12."), ("Can we move the call to 345?", "Can we move the call to 3:45?"), ("Pick me up at 515?", "Pick me up at 5:15?"), ("Be here by 730 tonight.", "Be here by 7:30 tonight."), ("It ends at 1015 pm.", "It ends at 10:15 pm."),
         ("Push dinner to seven-thirty.", "Push dinner to 7:30."), ("Meet at four thirty tomorrow.", "Meet at 4:30 tomorrow."), ("Move it to three forty-five.", "Move it to 3:45."),
         ("The website is example.com slash help.", "The website is example.com/help."), ("See example.com slash a slash b.", "See example.com/a/b."),
-        ("Email me at sam.rivera at gmail.com.", "Email me at sam.rivera@gmail.com."), ("My email is sam at gmail.com.", "My email is sam@gmail.com."),
+        ("Email me at sam.rivera at example.com.", "Email me at sam.rivera@example.com."), ("My email is sam at gmail.com.", "My email is sam@gmail.com."),
     ]) func written(_ c: (String, String)) { #expect(Spoken.format(c.0) == c.1) }
 
     /// Numbers that are not times, and words that are not addresses.
