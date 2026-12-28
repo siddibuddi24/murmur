@@ -6,7 +6,7 @@ enum Spoken {
     static func format(_ text: String) -> String {
         var t = text
         for (p, w) in rules { t = t.replacingOccurrences(of: p, with: w, options: .regularExpression) }
-        return hourWords(dots(t))
+        return hourWords(plans(dots(t)))
     }
     private static let sites = "(?:com|org|net|edu|gov|io|ai|app|dev|co|us|uk|ca)"
     private static let rules: [(String, String)] = [
@@ -40,6 +40,37 @@ enum Spoken {
         return t
     }
     private static let measured = "(?i)\\b(?:gpa|grades?|rates?|average[sd]?|averaging|median|stocks?|shares?|trad(?:es?|ed|ing)|pric(?:e[sd]?|ing)|cost(?:s|ing)?|gas|versions?|sections?|chapters?|magnitude|scor(?:es?|ed|ing)|ratios?|ph|inflation|interest|yields?|index|odds|percent|mortgage|bitcoin|crypto|exchange|valued|weigh(?:s|ed|ing)?|measure[sd]?|voltage)\\b"
+    /// "How about 730?", "make it 645", "is 5.30 okay?": times said while making plans.
+    /// Without a dot only quarter hours count, and nothing nearby may be about money, weight or places.
+    private static func plans(_ text: String) -> String {
+        guard let re = try? NSRegularExpression(pattern: "(?<![\\d.,:$€£#-])\\b([1-9]|1[0-2])(\\.?)([0-5][05])(?![\\d:%-]|[.,]\\d)") else { return text }
+        func has(_ p: String, _ s: String) -> Bool { s.range(of: p, options: [.regularExpression, .caseInsensitive]) != nil }
+        var t = text, from = 0
+        while let m = re.firstMatch(in: t, options: [.withTransparentBounds], range: NSRange(location: from, length: (t as NSString).length - from)) {
+            let n = t as NSString, before = n.substring(to: m.range.location), after = n.substring(from: NSMaxRange(m.range))
+            let dot = m.range(at: 2).length == 1, minutes = n.substring(with: m.range(at: 3))
+            from = NSMaxRange(m.range)
+            guard dot || ["15", "30", "45"].contains(minutes) else { continue }
+            guard !has(measured, before + after), dot || !has(amounts, before + " " + after) else { continue }
+            // What follows has to read like the rest of a plan, not like something being counted.
+            let plain = has("^(?:$|[?!;,.)](?:\\s|$)|[?!.]?[\"”’]|,? (?:\(next))\\b)", after)
+            let asked = plain && !has("\\b(?:up|down|over|under|short|won|lost|beat|behind|ahead) by $", before) && (has("\\b(?:\(asks)) $|(?:^|[.,?!] )maybe $", before))
+            let okay = has("\\b(?:is|does|was|would|will|think|if) $", before) && has("^ (?:okay|ok|alright|good|fine|works?|too (?:early|late|soon)|better|cool|possible|doable)\\b", after)
+            let corrected = plain && has("(?:^|[.,?!] )(?:actually|no|wait|sorry|i mean)[,.]? $", before) && has("\\d:[0-5]\\d|\\b(?:at|by|until|till|around|to|before|after) (?:\\d{1,2}|noon|\(hours.joined(separator: "|")))(?![\\d.:])", before)
+            let range = has("\\b(?:from|between) $", before) && has("^ (?:to|and|until|till) (?:\\d|noon|midnight)", after) && !has("\\b(?:went|goes|going|go|rose|fell|dropped|grew|jumped|climbed|up|down|raised|cut|increased|decreased|changed) from $", before)
+            let named = has("\\bthe $", before) && has("^ (?:\(dot ? "bus|flight|" : "")train|show|showing|movie|class|meeting|slot|session|service|ferry|appointment|reservation)\\b", after)
+            guard asked || okay || corrected || range || named else { continue }
+            // "Moved to, uh, 3:45" is often heard as "moved to a 345".
+            let a = has("\\b(?:moved|pushed|bumped|move|push|bump)(?: [\\w’']+){0,2} to a $", before) ? 2 : 0
+            let time = n.substring(with: m.range(at: 1)) + ":" + minutes
+            t = n.replacingCharacters(in: NSRange(location: m.range.location - a, length: m.range.length + a), with: time)
+            from = m.range.location - a + (time as NSString).length
+        }
+        return t
+    }
+    private static let asks = "at|by|until|till|around|before|after|since|(?:at|by|around) (?:about|like)|(?:how|what) about|(?:can|could|should|shall) (?:we|you|they|i) do|let[’']?s do|we (?:can|could) do|let[’']?s say|make (?:it|that)|(?:moved|pushed|bumped) (?:back |up )?to(?: a)?|(?:move|push|bump)(?: [\\w’']+){1,2} (?:back |up )?to(?: a)?|\\d:[0-5]\\d (?:to|and|or|until|till)"
+    private static let next = "and|or|on|in|at|to|tonight|tomorrow|today|sharp|instead|works?|is|if|for|then|so|because|but|with|when|until|till|maybe|okay|ok|this|next|every|please|before|after|latest|would|i|we|you|he|she|they|it|my|your|too|just|right|also|since|good|fine|better|cool|(?:mon|tues|wednes|thurs|fri|satur|sun)day"
+    private static let amounts = "\\$|€|£|\\b[1-9]\\d?00\\b|\\b(?:dollars?|bucks|money|budget|offer(?:s|ed)?|bids?|bidding|pay|paid|paying|sell|sells|selling|sold|buy|buying|worth|rent|salary|fee|deposit|total|balance|revenue|sales|cheaper|bench(?:ed|ing)?|squat(?:s|ted|ting)?|deadlift(?:s|ed|ing)?|lift(?:s|ed|ing)?|reps?|weight|pounds?|lbs|kilos?|calories|oven|preheat|degrees|temperature|thermostat|bpm|heart|speed|mph|rooms? \\d|suite|unit|apartment|apt|locker|route|highway|interstate|exit|address|(?:lives?|living) (?:at|on)|street|pages?|problem|number|code|extension|channel|people|guests|students|members|followers|likes|views|subscribers|points|votes|capacity|capped|rank(?:ed|s)?)\\b"
     private static let hours = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
     /// "Seven-thirty" is 7:30. "Ten-fifteen minutes" is not a time.
     private static func hourWords(_ text: String) -> String {

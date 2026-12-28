@@ -71,7 +71,7 @@ The flag beside a dictation (Mac) or "Mark as wrong" in its menu (iPhone) sets `
 
 ## Clean-up
 
-0. `Spoken` writes times and web addresses the usual way, only where the words around them leave no doubt. The speech model often hears "six thirty" as 6.30, so a dot becomes a colon after words like "at" and "by", but not in a sentence about a rate, a price or a version.
+0. `Spoken` writes times and web addresses the usual way, only where the words around them leave no doubt. The speech model often hears "six thirty" as 6.30, so a dot becomes a colon after words like "at" and "by", but not in a sentence about a rate, a price or a version. In plans ("how about 730?", "make it 645") a number with no dot counts too, if it ends in 15, 30 or 45 and nothing nearby is about money, weight, a room or an address.
 1. Plain rules remove "um", "uh", "you know" and stutters, and put "One, ... Two, ..." on numbered lines.
 2. Only sentences where the speaker changes their mind go to Apple's on-device model.
    If the edit is refused, only the clause with the correction is asked about once more.

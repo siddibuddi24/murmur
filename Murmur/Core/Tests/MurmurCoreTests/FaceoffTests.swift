@@ -22,6 +22,18 @@ import Testing
         "My GPA is at 3.45.", "The stock closed at 6.30", "Interest rates are at 6.25%.", "Gas is at 4.25 a gallon.", "Update to version 6.30.", "Turn to section 4.15.", "The magnitude was 6.45.", "The average is around 3.15.", "He ran it in 9.50 seconds.", "It's at $6.30.", "He finished at 9.55 seconds.", "It sells for about 4.50 dollars.", "Install it from 6.30.1.", "Pi is about 3.14.", "It costs about 6.50.", "Set it to 1.25x.", "It went from 3.5 to 4.5.", "It went from 3.50 to 4.50.", "It's about 4.50.", "Set it to 1.25.",
     ]) func realDecimals(_ s: String) { #expect(Spoken.format(s) == s) }
 
+    /// "Seven thirty", heard as 730 while making plans.
+    @Test(arguments: [
+        ("How about 730?", "How about 7:30?"), ("Let's push it to 130.", "Let's push it to 1:30."), ("Can we do 815 instead?", "Can we do 8:15 instead?"), ("Practice got moved to a 345", "Practice got moved to 3:45"), ("Does 1030 work for you?", "Does 10:30 work for you?"), ("Let's make it 645.", "Let's make it 6:45."),
+        ("Is 5.30 okay?", "Is 5:30 okay?"), ("Is 530 okay?", "Is 5:30 okay?"), ("Maybe 745 would be better.", "Maybe 7:45 would be better."), ("Dinner at 7, actually, 7.30.", "Dinner at 7, actually, 7:30."), ("Take the 7.30 bus.", "Take the 7:30 bus."), ("Meet at 6? No. Wait. 630.", "Meet at 6? No. Wait. 6:30."), ("See you at 730!", "See you at 7:30!"),
+        ("I'm busy from 215 to 330.", "I'm busy from 2:15 to 3:30."), ("Around 915 or 930 is fine.", "Around 9:15 or 9:30 is fine."), ("Let’s do 730, then eat.", "Let’s do 7:30, then eat."),
+    ]) func plans(_ c: (String, String)) { #expect(Spoken.format(c.0) == c.1) }
+
+    @Test(arguments: [
+        "They want 500 for the couch. How about 430?", "How about $330?", "How about 250?", "I can bench 230 now.", "I can do 230.", "I got my squat to 315, let's do 330.", "He lives at 730 Oak Street.", "He lives at 730.", "Push the budget to 430.", "Meet me in room 215.", "My locker is number 830.", "Take the 730 bus.",
+        "The total is 530.", "Is 530 enough?", "About 330 people came.", "Around 330 people came.", "We won by 230.", "How about 330 dollars?", "I weigh around 145.", "It went from 215 to 330.", "Turn to page 145, or maybe 230.", "Set the oven to 330.", "How many? Exactly 230.", "No, 230.", "The rate is at 5.15.", "How about 330 chairs?",
+    ]) func notPlans(_ s: String) { #expect(Spoken.format(s) == s) }
+
     /// Numbers that are not times, and words that are not addresses.
     @Test(arguments: [
         "He paid 250 for those shoes.", "We're in room 214, not 240.", "Bidding starts at 250.", "Raise the budget to 345.", "Meet at 645 Main Street.", "I'll be there at 1200.", "Set the oven to 375.", "It holds at 450 degrees.", "I'm home at 645 Oak.", "It costs $645 pm-only.",
