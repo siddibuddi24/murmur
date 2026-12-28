@@ -1,0 +1,58 @@
+name: MurmurTest
+options:
+  deploymentTarget: { iOS: "26.0" }
+settings:
+  base:
+    BUNDLE_ID_PREFIX: app.murmurkb27
+    APP_GROUP_ID: group.app.murmurkb27.test
+    CODE_SIGN_STYLE: Automatic
+    REGISTER_APP_GROUPS: YES
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+packages:
+  Speech: { path: Speech }
+  MurmurCore: { path: ../../Murmur/Core }
+targets:
+  MurmurTest:
+    type: application
+    attributes: { SystemCapabilities: { com.apple.ApplicationGroups.iOS: { enabled: 1 } } }
+    platform: iOS
+    sources: [App, Shared, { path: ../Shared/CleanupPrompt.swift }, { path: ../Shared/Checker.swift }, ../../Murmur/Shared]
+    dependencies:
+      - package: Speech
+      - package: MurmurCore
+      - { target: MurmurTestKeyboard, embed: true }
+    entitlements:
+      path: App/App.entitlements
+      properties: { com.apple.security.application-groups: [group.app.murmurkb27.test] }
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Murmur Test
+        AppGroupID: $(APP_GROUP_ID)
+        UILaunchScreen: {}
+        NSMicrophoneUsageDescription: Murmur records only while you dictate. Speech is turned into text on this iPhone.
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).test } }
+  MurmurTestKeyboard:
+    type: app-extension
+    attributes: { SystemCapabilities: { com.apple.ApplicationGroups.iOS: { enabled: 1 } } }
+    platform: iOS
+    sources: [Keyboard, Shared, { path: ../../Murmur/App/Resources/Fonts/Outfit.ttf, buildPhase: resources }, { path: ../Shared/CleanupPrompt.swift }, { path: ../Shared/Checker.swift }, ../../Murmur/Shared]
+    dependencies: [{ package: Speech }, { package: MurmurCore }]
+    entitlements:
+      path: Keyboard/Keyboard.entitlements
+      properties: { com.apple.security.application-groups: [group.app.murmurkb27.test] }
+    info:
+      path: Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: Murmur Test
+        UIAppFonts: [Outfit.ttf]
+        AppGroupID: $(APP_GROUP_ID)
+        NSMicrophoneUsageDescription: Murmur records only while you dictate. Speech is turned into text on this iPhone.
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes: { IsASCIICapable: false, PrefersRightToLeft: false, PrimaryLanguage: en-US, RequestsOpenAccess: true }
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).test.keyboard } }
+schemes:
+  MurmurTest: { build: { targets: { MurmurTest: all } } }

@@ -1,0 +1,43 @@
+name: Murmur
+options: { deploymentTarget: { macOS: "26.0" } }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: Apple Development
+    ENABLE_HARDENED_RUNTIME: YES
+    ARCHS: arm64
+packages:
+  Speech: { path: Speech }
+  MurmurCore: { path: Core }
+targets:
+  Murmur:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes: [Info.plist, Murmur.entitlements, Resources]
+      - Shared
+      - SharedUI
+      - { path: App/Resources/Fonts, type: folder, buildPhase: resources }
+    dependencies: [{ package: Speech }, { package: MurmurCore }]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: app.murmur.mac, ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon } }
+    entitlements:
+      path: App/Murmur.entitlements
+      properties: { com.apple.security.device.audio-input: true }
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "10"
+        LSUIElement: true
+        NSServices:
+          - NSMessage: addToDictionary
+            NSPortName: Murmur
+            NSMenuItem: { default: Add to Murmur Dictionary }
+            NSSendTypes: [public.utf8-plain-text]
+            NSRequiredContext: {}
+        ATSApplicationFontsPath: Fonts
+        NSLocalNetworkUsageDescription: Murmur keeps your words and styles the same on your Mac and iPhone, over your own Wi-Fi.
+        NSBonjourServices: [_murmur-sync._tcp]
+        NSMicrophoneUsageDescription: Murmur listens only while you’re dictating. Your voice is turned into text on this Mac.

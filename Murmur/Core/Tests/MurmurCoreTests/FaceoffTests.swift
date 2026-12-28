@@ -1,0 +1,58 @@
+import Foundation
+import Testing
+@testable import MurmurCore
+
+/// What the milestone 8 test sentences turned up.
+@Suite struct FaceoffTests {
+    @Test(arguments: [
+        ("My flight lands at 645 at gate B12.", "My flight lands at 6:45 at gate B12."), ("Can we move the call to 345?", "Can we move the call to 3:45?"), ("Pick me up at 515?", "Pick me up at 5:15?"), ("Be here by 730 tonight.", "Be here by 7:30 tonight."), ("It ends at 1015 pm.", "It ends at 10:15 pm."),
+        ("Push dinner to seven-thirty.", "Push dinner to 7:30."), ("Meet at four thirty tomorrow.", "Meet at 4:30 tomorrow."), ("Move it to three forty-five.", "Move it to 3:45."),
+        ("The website is example.com slash help.", "The website is example.com/help."), ("See example.com slash a slash b.", "See example.com/a/b."),
+        ("Email me at sam.rivera at gmail.com.", "Email me at sam.rivera@gmail.com."), ("My email is sam at gmail.com.", "My email is sam@gmail.com."),
+    ]) func written(_ c: (String, String)) { #expect(Spoken.format(c.0) == c.1) }
+
+    /// Numbers that are not times, and words that are not addresses.
+    @Test(arguments: [
+        "He paid 250 for those shoes.", "We're in room 214, not 240.", "Bidding starts at 250.", "Raise the budget to 345.", "Meet at 645 Main Street.", "I'll be there at 1200.", "Set the oven to 375.", "It holds at 450 degrees.", "I'm home at 645 Oak.", "It costs $645 pm-only.",
+        "Give me ten-fifteen minutes.", "She turned thirty-five.", "I work at gmail.com now.", "Look at example.com.", "He's a singer slash actor.", "Go from two to three thirty times.", "Add one to five fifteen pages later.", "I sold 645 tonight.",
+    ]) func leftAlone(_ s: String) { #expect(Spoken.format(s) == s) }
+
+    @Test(arguments: [
+        ("Send me the notes from, um, from history.", "Send me the notes from history."), ("We're waiting on, uh, on the photos.", "We're waiting on the photos."), ("Pick me up at uh at noon.", "Pick me up at noon."), ("I was, uh, I was late.", "I was late."),
+        ("No, uh, no thanks.", "No, no thanks."), ("Come in, um, inside.", "Come in inside."), ("Log in in the morning.", "Log in in the morning."),
+    ]) func saidAgain(_ c: (String, String)) { #expect(Fillers.remove(from: c.0) == c.1) }
+
+    @Test func slang() { #expect(Slang.settle("I'm dead as going to fail.") == "I'm deadass going to fail."); #expect(Slang.settle("It's dead as a doornail.") == "It's dead as a doornail.") }
+
+    @Test func asksAgainAboutTheClause() async {
+        let said = "The slides are done, the budget is close, we can send it on Wednesday, no, sorry, Thursday morning."
+        let r = await Cleanup.run(said) { $0.hasPrefix("The slides") ? "So the slides are done." : "We can send it on Thursday morning." }
+        #expect(r.text == "The slides are done, the budget is close, we can send it on Thursday morning.")
+    }
+    @Test func asksAgainAsOneBreath() async {
+        let r = await Cleanup.run("Can you ask Aiden? No. Ask Liam if he has my jersey.") { $0.contains("Aiden, no, ask") && $0.hasSuffix("?") ? "Can you ask Liam if he has my jersey?" : "Can you ask Aiden? Ask Liam if he has my jersey." }
+        #expect(r.text == "Can you ask Liam if he has my jersey?")
+    }
+    @Test func keepsTheWordsIfBothAreRefused() async {
+        let said = "The slides are done, we can send it all on Wednesday, no, sorry, Thursday."
+        let r = await Cleanup.run(said) { _ in "Something else entirely." }
+        #expect(r.text == said)
+    }
+}
+
+@Suite struct MarkTests {
+    @Test func markedOnesOutliveTheWeek() {
+        let file = URL.temporaryDirectory.appending(path: "mark-\(UUID()).json"), old = Date(timeIntervalSinceNow: -9 * 86_400)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let h = History(file: file, retention: .forever)
+        let a = Dictation(date: old, app: "Notes", text: "a", typed: true, milliseconds: 1, seconds: 1), b = Dictation(date: old, app: "Notes", text: "b", typed: true, milliseconds: 1, seconds: 1)
+        h.add(a); h.add(b); h.mark(a.id, wrong: " A ")
+        #expect(History(file: file, retention: .week).items.map(\.wrong) == ["A"])
+        h.retention = .week; h.mark(a.id, wrong: nil)
+        #expect(h.items.isEmpty)
+    }
+    @Test func olderFilesStillOpen() throws {
+        let json = #"[{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","date":0,"app":"Notes","text":"hi","typed":true,"milliseconds":1,"seconds":1}]"#
+        #expect(try JSONDecoder().decode([Dictation].self, from: Data(json.utf8)).first?.wrong == nil)
+    }
+}

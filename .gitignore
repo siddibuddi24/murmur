@@ -1,0 +1,29 @@
+.DS_Store
+
+# Made by xcodegen and Xcode
+*.xcodeproj
+xcuserdata/
+.swiftpm/
+DerivedData/
+build/
+.build/
+*.log
+
+# Models are downloaded by the app
+*.mlpackage
+*.mlmodelc
+*.onnx
+*.safetensors
+Models/
+
+# Voice clips, keys and personal data
+*.wav
+*.m4a
+*.aiff
+.env
+sync.key
+history.json
+*.mobileprovision
+*.local.md
+.claude/
+.21st/
