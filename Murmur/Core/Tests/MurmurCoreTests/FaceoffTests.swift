@@ -11,6 +11,17 @@ import Testing
         ("Email me at sam.rivera at example.com.", "Email me at sam.rivera@example.com."), ("My email is sam at gmail.com.", "My email is sam@gmail.com."),
     ]) func written(_ c: (String, String)) { #expect(Spoken.format(c.0) == c.1) }
 
+    /// "Six thirty", heard as 6.30.
+    @Test(arguments: [
+        ("I can pick you up at 6.30.", "I can pick you up at 6:30."), ("The movie starts at 7.15", "The movie starts at 7:15"), ("Can you be there by 5.30?", "Can you be there by 5:30?"), ("Dinner is at 7.30 tonight.", "Dinner is at 7:30 tonight."), ("We open at 11.30 and close at 2.45.", "We open at 11:30 and close at 2:45."),
+        ("Wake me up at 6.05.", "Wake me up at 6:05."), ("The meeting starts at 9.00.", "The meeting starts at 9:00."), ("I'm free from 6.30 to 7.45.", "I'm free from 6:30 to 7:45."), ("How about 6.30?", "How about 6:30?"), ("It leaves at 6.42 pm.", "It leaves at 6:42 pm."), ("Practice got moved to 3.45.", "Practice got moved to 3:45."), ("Can we push it back to 4.15?", "Can we push it back to 4:15?"), ("Come over at about 6.30.", "Come over at about 6:30."),
+        ("My GPA is at 3.45. Meet me at 3.45.", "My GPA is at 3.45. Meet me at 3:45."),
+    ]) func dotted(_ c: (String, String)) { #expect(Spoken.format(c.0) == c.1) }
+
+    @Test(arguments: [
+        "My GPA is at 3.45.", "The stock closed at 6.30", "Interest rates are at 6.25%.", "Gas is at 4.25 a gallon.", "Update to version 6.30.", "Turn to section 4.15.", "The magnitude was 6.45.", "The average is around 3.15.", "He ran it in 9.50 seconds.", "It's at $6.30.", "He finished at 9.55 seconds.", "It sells for about 4.50 dollars.", "Install it from 6.30.1.", "Pi is about 3.14.", "It costs about 6.50.", "Set it to 1.25x.", "It went from 3.5 to 4.5.", "It went from 3.50 to 4.50.", "It's about 4.50.", "Set it to 1.25.",
+    ]) func realDecimals(_ s: String) { #expect(Spoken.format(s) == s) }
+
     /// Numbers that are not times, and words that are not addresses.
     @Test(arguments: [
         "He paid 250 for those shoes.", "We're in room 214, not 240.", "Bidding starts at 250.", "Raise the budget to 345.", "Meet at 645 Main Street.", "I'll be there at 1200.", "Set the oven to 375.", "It holds at 450 degrees.", "I'm home at 645 Oak.", "It costs $645 pm-only.",

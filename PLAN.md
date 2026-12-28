@@ -5,7 +5,7 @@ Status (2026-12-28): all eight milestones are built (1.0 on both). What is left 
 
 Polish and face-off, as built (see Murmur/README.md):
 - The side-by-side with Wispr Flow was skipped, so there is no claim about which is better.
-- Instead, 80 new everyday sentences in computer voices through speech and clean-up (not the microphone). The first 50 went from 40 right to 47. The last 30 were unseen: 27 right at first, 29 after two small fixes that came from them. Typical time about 0.1 s, slowest 1.0 s.
+- Instead, 80 new everyday sentences in computer voices through speech and clean-up (not the microphone). The first 50 went from 39 right to 47. The last 30 were unseen: 24 right at first, 29 after fixes that came from them. (Recounted on 2026-12-28: the first count let 6.30 pass for 6:30, which 1.0.1 fixes.) Typical time about 0.1 s, slowest 1.0 s.
 - Fixed: a word doubled around "um", "645" for 6:45 and "seven-thirty" for 7:30, spoken web and email addresses, "deadass" after "dead as", and changes of mind inside long sentences or split over two sentences.
 - The older 206 written sentences: 205 right, 1 left as spoken, 0 wrong edits.
 - Remaining misses: "nah" heard as "not", and unusual surnames (the dictionary is for those).

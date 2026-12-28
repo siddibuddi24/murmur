@@ -28,8 +28,8 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "10"
+        CFBundleShortVersionString: "1.0.1"
+        CFBundleVersion: "11"
         LSUIElement: true
         NSServices:
           - NSMessage: addToDictionary

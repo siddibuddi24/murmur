@@ -74,7 +74,7 @@ Murmur/renew.command --auto-on
 4. **Style.** Code, not a model, applies the habits it measured, so it can't make things up.
 5. **Typing.** The Mac app puts the text at the cursor and restores the clipboard. The iPhone keyboard records through a hidden web view, because iOS gives keyboards no microphone.
 
-On 80 made-up everyday sentences spoken by computer voices, 76 came out right. The fixes behind that number were made while looking at the same sentences, so expect a little less on new ones. Of the last 30, 27 were right before any fix. A sentence typically took about 0.1 seconds, and the slowest took 1 second.
+On 80 made-up everyday sentences spoken by computer voices, 76 came out right. The fixes behind that number were made while looking at the same sentences, so expect a little less on new ones. Of the last 30, 24 were right before any fix. A sentence typically took about 0.1 seconds, and the slowest took 1 second.
 
 | Folder | What's in it |
 |---|---|
