@@ -106,7 +106,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 4) { Text(d.date.formatted(date: .omitted, time: .shortened)); Text(d.typed ? d.app : "Copied").lineLimit(1); if let s = d.style { Text(s.title) } }
                 .font(Theme.font(13)).foregroundStyle(Theme.muted).frame(width: 96, alignment: .leading)
             VStack(alignment: .leading, spacing: 5) {
-                if let e = d.edit { Text("You asked: “\(e)”").font(Theme.font(13)).foregroundStyle(Theme.muted) }
+                if let e = d.edit { Text(e == Dictator.promptLabel ? e : "You asked: “\(e)”").font(Theme.font(13)).foregroundStyle(Theme.muted) }
                 Text(d.text).font(Theme.font(15)).lineSpacing(3).textSelection(.enabled)
                 if let s = d.spoken {
                     let on = opened == d.id
@@ -157,6 +157,10 @@ struct SettingsView: View {
                     Line()
                     row("Hold to change selected text", AppleEditor.isAvailable ? "Select text, hold this and say “make it shorter”." : "Needs Apple Intelligence, which is off on this Mac.") {
                         choice($settings.editKey, TalkKey.allCases.filter { $0 != settings.talkKey }.map { ($0, $0.title) } + [(nil, "Off")]).onChange(of: settings.editKey) { dictator.talkKeyChanged() }
+                    }
+                    Line()
+                    row("Turn text into an AI prompt with ⌥2", ApplePrompter.isAvailable ? "Works on selected text, or on what you just dictated." : "Needs Apple Intelligence, which is off on this Mac.") {
+                        Toggle("Turn text into an AI prompt with ⌥2", isOn: $settings.promptKey).toggleStyle(AmberSwitch()).onChange(of: settings.promptKey) { dictator.talkKeyChanged() }
                     }
                     Line()
                     row("Hands-free", "Double-tap the same key to start. Tap it once to finish, or Esc to cancel.") { Toggle("Hands-free", isOn: $settings.handsFree).toggleStyle(AmberSwitch()) }

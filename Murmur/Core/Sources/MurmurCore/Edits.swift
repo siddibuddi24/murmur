@@ -130,7 +130,7 @@ public enum Edits {
         return found
     }
     /// Capitalized words that don't start a sentence, lowercased.
-    private static func inner(_ s: String) -> [String] {
+    static func inner(_ s: String) -> [String] {
         guard let re = try? NSRegularExpression(pattern: "(?<=[\\p{Ll},;] )\\p{Lu}[\\p{L}'’]+") else { return [] }
         let s = s.replacingOccurrences(of: "(?<=\\p{L})-(?=\\p{L})", with: "", options: .regularExpression)
         return re.matches(in: s, range: NSRange(location: 0, length: (s as NSString).length)).map { (s as NSString).substring(with: $0.range).lowercased() }
@@ -154,10 +154,10 @@ public enum Edits {
         }
         return row[b.count] <= 2
     }
-    private static func near(_ a: String, _ b: String) -> Bool { a == b || (min(a.count, b.count) >= 4 && a.prefix(4) == b.prefix(4)) }
-    private static func words(_ s: String) -> [String] { s.lowercased().replacingOccurrences(of: "(?<=\\p{L})-(?=\\p{L})", with: "", options: .regularExpression).replacingOccurrences(of: "’", with: "'").split { !($0.isLetter || $0.isNumber || $0 == "'") }.map(String.init) }
+    static func near(_ a: String, _ b: String) -> Bool { a == b || (min(a.count, b.count) >= 4 && a.prefix(4) == b.prefix(4)) }
+    static func words(_ s: String) -> [String] { s.lowercased().replacingOccurrences(of: "(?<=\\p{L})-(?=\\p{L})", with: "", options: .regularExpression).replacingOccurrences(of: "’", with: "'").split { !($0.isLetter || $0.isNumber || $0 == "'") }.map(String.init) }
     private static let spelled = ["one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "fifteen": "15", "twenty": "20", "thirty": "30", "first": "1", "second": "2", "third": "3", "noon": "12", "half": "30"]
-    private static func numbers(_ s: String, digitsOnly: Bool = false) -> Set<String> {
+    static func numbers(_ s: String, digitsOnly: Bool = false) -> Set<String> {
         // "1. " at the start of a line only counts the list.
         let t = s.replacingOccurrences(of: "(?m)^\\s*\\d+[.)] ", with: "", options: .regularExpression)
             .replacingOccurrences(of: "(?i)\\b(?:b4|gr8|l8r|m8|2day|2nite|2morrow|h8)\\b", with: "", options: .regularExpression)

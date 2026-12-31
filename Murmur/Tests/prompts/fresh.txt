@@ -1,0 +1,20 @@
+give me a chest and back workout I can do in 45 minutes, I've got a barbell and a bench, my shoulder clicks when I go too deep, I've been lifting for a year
+write a message to my professor asking to join her research lab, her name's Dr. Alvarez, I took her genetics class last spring and got an A, I don't have any lab experience, keep it under 150 words
+my flask app works locally but on Render it says port already in use, I've got gunicorn in the procfile, what am I doing wrong, show me the fixed procfile
+I need a costume idea for halloween, it's me and my girlfriend and our dog, cheap, nothing scary, we already have a red wagon
+help me understand this lease, I'm signing it Friday, tell me anything weird or unfair, use plain english, and list questions I should ask the landlord
+plan my Sunday, I have laundry, a chem lab due at midnight, groceries, and I wanna see my grandma for an hour, I wake up around 10
+make a tier list of programming languages for someone who wants to make games, explain your picks, don't put Python at the top just cause it's popular
+write a thank you note to my neighbor Linda who watched our cat for a week, she wouldn't take any money, we left her a plant, make it warm but short
+what's a good way to split bills with 3 roommates if one of them has the big room, rent is 2400 total, give me the numbers
+I'm giving a presentation on coral reefs to 5th graders, 10 minutes, give me an outline and two activities, no videos cause the projector is broken
+turn this rant into a professional email, it's to our internet provider, we've been without wifi for six days and they keep cancelling the technician, I want a refund for the week
+find the bug in this query it returns duplicates, I think it's the join, postgres 16, just explain it don't rewrite the whole thing
+suggest three books for my dad, he liked The Martian and Project Hail Mary, he doesn't read fantasy, under 400 pages if possible
+I wanna start a YouTube channel about fixing old bikes, I've got a phone and no mic, give me 10 video ideas and tell me which one to do first
+write alt text for this photo, it's for a museum website, one sentence, don't start with image of
+how do I tell my roommate his cooking smells bad without being a jerk, he's from Korea and he's proud of his food, I actually like him a lot
+make a checklist for moving out of my dorm, I have to be gone by May 9th at noon, no car, my parents are coming the day before
+add rate limiting to api/routes.ts, 100 requests per minute per user, use Redis since we already have it, return a 429 with a retry header, and don't break the health check
+compare the iPhone 16 Pro and the Pixel 10 for photos only, I don't care about anything else, I shoot mostly concerts, keep it to one paragraph
+write lyrics for a chorus about missing the last train home, kinda like old R&B, no cliches, and make it easy to sing

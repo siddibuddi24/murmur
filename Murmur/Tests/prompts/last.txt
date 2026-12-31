@@ -1,0 +1,20 @@
+write a speech for student council, I'm running for treasurer, I wanna fix the vending machines and get more money for clubs, under a minute, no corny jokes
+my dog ate a grape like an hour ago, she's 40 pounds, what should I watch for and do I need to go to the vet
+make a budget for me, I bring home 3200 a month, rent is 1100, car is 280, I'm trying to save for a trip to Japan next October, use the simplest layout you can
+why is my swift app crashing when I rotate the phone, it only happens on the profile screen, I'm not using any landscape code, here's the log, tell me what line to look at
+write a LinkedIn message to a recruiter at Nvidia, I met her at a career fair on Tuesday, her name is Priyanka, don't beg, remind her we talked about robotics
+how can I get my little brother to stop playing Fortnite all night, he's 12, my parents both work late, he gets mad when I take the controller
+make a quiz about the solar system for a car ride, 15 questions, start easy and get harder, put the answers at the very end
+edit this video script so it's under 60 seconds, keep the hook, cut the part about shipping, and don't change the ending
+help me pick a major, I like biology and drawing, I hate labs, my parents want me to be a doctor, ask me stuff first
+I want a tattoo design of my grandpa's old truck, a 1967 Ford F100, small enough for my forearm, line work only, no color
+convert this Figma design to a React component, use Tailwind, match the spacing exactly, and make it work on phones
+what's the cheapest way to get from Boston to New York next weekend, I've got two suitcases and I hate buses
+write a script for a prank call to my cousin, nothing mean, he thinks he's good at spotting fake calls, he just bought a Tesla
+write unit tests for calculateTax in billing.py, cover negative numbers and zero, use pytest, don't mock anything
+make my dating profile better, I'm 23, I climb and I bake bread, don't make me sound like a tool, keep it to three lines
+explain the difference between affect and effect with a trick to remember it, two sentences
+plan a dinner for six people on Saturday, one's gluten free, my oven is broken so stove only, I wanna spend like 60 bucks
+summarize this meeting transcript, list who's doing what and by when, skip the small talk, and flag anything we didn't decide
+I need an excuse to skip my coworker's baby shower, I don't want to lie, she's really sensitive, give me a couple options
+write a short story opening set in a laundromat at 3 am, first person, creepy but not gory, end on a question

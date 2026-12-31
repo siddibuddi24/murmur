@@ -5,7 +5,7 @@ import MurmurCore
 /// The whole dictation: key → microphone → speech model → text at the cursor.
 @MainActor @Observable final class Dictator {
     enum Offer { case undo, fixMicrophone, retry, undoEdit }
-    enum Pill: Equatable { case hidden, listening, asking, handsFree(Date), writing, editing, note(String), offer(String, String, Offer) }
+    enum Pill: Equatable { case hidden, listening, asking, handsFree(Date), writing, editing, prompting, note(String), offer(String, String, Offer) }
     enum Model: Equatable { case missing, downloading(Double), loading, ready, failed(String) }
     static let bars = 16
     static let longest: TimeInterval = 600
@@ -48,6 +48,7 @@ import MurmurCore
         self.settings = settings; self.history = history; self.list = list; self.book = book; self.snippets = snippets; phrases = snippets.items; items = history.items; words = list.words
         readStyles()
         keys.onAddWord = { [weak self] in self?.addSelection() }
+        keys.onPrompt = { [weak self] in self?.makePrompt() }
         keys.onEvent = { [weak self] in self?.key($0, $1, $2) }
         keys.onPasteLast = { [weak self] in self?.pasteLast() }
         recorder.onLevel = { [weak self] in self?.level($0) }
@@ -59,7 +60,7 @@ import MurmurCore
     }
 
     func start() {
-        keys.use(settings.talkKey, edit: settings.editKey)
+        keys.use(settings.talkKey, edit: settings.editKey, prompts: settings.promptKey)
         refreshPermissions()
         Task { await loadModel() }
         // Accessibility gives no notice when it is switched on, so look.
@@ -85,7 +86,7 @@ import MurmurCore
 
     // MARK: Controls outside the key
 
-    func talkKeyChanged() { keys.use(settings.talkKey, edit: settings.editKey); gesture.reset() }
+    func talkKeyChanged() { keys.use(settings.talkKey, edit: settings.editKey, prompts: settings.promptKey); gesture.reset() }
     func togglePause() {
         isPaused.toggle()
         if isPaused { if recording { cancel(offer: false) }; keys.stop() } else { keys.start() }
@@ -183,7 +184,7 @@ import MurmurCore
     /// ⌃⌘ must be up before sending ⌘C or ⌘V, or the app sees a different shortcut.
     private func keysUp() async {
         // The keys themselves: modifierFlags can stay "down" after our own ⌘V.
-        let held: [CGKeyCode] = [54, 55, 59, 62]
+        let held: [CGKeyCode] = [54, 55, 58, 59, 61, 62]
         for _ in 0..<40 { guard held.contains(where: { CGEventSource.keyState(.hidSystemState, key: $0) }) else { return }; try? await Task.sleep(for: .milliseconds(25)) }
     }
 
@@ -320,6 +321,39 @@ import MurmurCore
         }
     }
 
+    /// Turns the selected text, or else the last dictation, into a prompt for an AI.
+    func makePrompt() {
+        guard !busy, !recording else { return }
+        guard ApplePrompter.isAvailable else { show(.note("Turn on Apple Intelligence to write prompts"), for: 4); return }
+        busy = true; hide?.cancel(); pill = .hidden
+        Task {
+            defer { busy = false }
+            let began = Date(); await keysUp()
+            // An old dictation is not what anyone means.
+            let last = history.last.flatMap { Date().timeIntervalSince($0.date) < Self.recent ? $0 : nil }
+            let justSaid = last.map { inserter.select(before: $0.text, keep: false) } ?? false
+            let picked = justSaid ? nil : await inserter.selection().flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+            guard let old = picked ?? last?.text else { show(.note("Select some text first"), for: 3); return }
+            guard old.count <= Prompts.longest else { show(.note("Select a bit less text"), for: 3); return }
+            pill = .prompting
+            let app = NSWorkspace.shared.frontmostApplication?.processIdentifier, name = Inserter.front().name
+            do {
+                let new = try await Prompts.run(old) { try await ApplePrompter.write($0) }
+                var placed = false
+                if app == NSWorkspace.shared.frontmostApplication?.processIdentifier, picked != nil || inserter.select(before: old, keep: true) { placed = await inserter.replace(old, with: new) } else { inserter.copy(new) }
+                changedIn = app
+                log.info("Prompt, ms: \(Int(-began.timeIntervalSinceNow * 1000), privacy: .public)")
+                history.add(Dictation(app: name, text: new, typed: placed, milliseconds: Int(-began.timeIntervalSinceNow * 1000), seconds: 0, spoken: old, edit: Self.promptLabel))
+                items = history.items
+                if placed { show(.offer("Prompt ready", "Undo", .undoEdit), for: 6) } else { show(.note("Prompt copied. Paste it with ⌘V."), for: 4) }
+            } catch {
+                log.info("Prompt refused: \((error as? Prompts.Problem)?.rawValue ?? "\(type(of: error))", privacy: .public)")
+                show(.note(error as? Prompts.Problem == .same ? "Nothing to add. It’s already clear." : "That didn’t come out right. Text unchanged."), for: 4)
+            }
+        }
+    }
+    static let promptLabel = "AI prompt", recent: TimeInterval = 300
+
     static func cleaned(_ spoken: String) async -> Cleanup.Result {
         var ask: (@Sendable (String) async throws -> String)?
         if AppleRewriter.isAvailable { ask = { s in try await AppleRewriter.rewrite(s) } }
@@ -344,6 +378,7 @@ import MurmurCore
     func hearForTest(_ s: [Float], edit: Bool) { guard !busy, !recording else { return }; forEdit = edit; if edit { change(s, released: Date()) } else { process(s, released: Date()) } }
     func stage(_ what: String, _ text: String, _ out: URL) async {
         if what == "undo" { take(.undoEdit); return }
+        if what == "keys" { Inserter.promptKeys(right: text.contains("right")); return }
         Inserter.selectAll(); try? await Task.sleep(for: .milliseconds(150))
         if what == "read" { try? (await inserter.selection() ?? "").write(to: out, atomically: true, encoding: .utf8); return }
         _ = await inserter.insert(text); try? await Task.sleep(for: .milliseconds(250)); if !text.hasSuffix(" ") { Inserter.selectAll() }

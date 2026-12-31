@@ -65,6 +65,17 @@ Hold right Command over selected text and say what to change.
 
 `Tests/commands*.json` hold the test requests.
 
+## AI prompts
+
+⌥2 turns selected text into a prompt for an AI assistant. With nothing selected it takes the last dictation, if that is under 5 minutes old, and replaces it when it still sits right before the cursor.
+
+1. Apple's on-device model sorts the request into the ask, `Context` and `Requirements` (`App/Engine/ApplePrompter.swift`).
+2. `Prompts` in Core checks every line. Made-up names, numbers and ideas go. Each thing that was said is looked for in the result and put back in the user's words if it is missing. "Don't", doubt ("I think") and file names have to survive.
+3. An answer instead of a prompt is refused, and the text stays as it was. Code between ``` marks is passed on untouched.
+4. In terminals and on pages that can't be changed, the prompt is copied. Pasted lines could run as commands there.
+
+`Murmur --check --prompts Tests/prompts/<file>.txt` runs the test requests.
+
 ## Marked as wrong
 
 The flag beside a dictation (Mac) or "Mark as wrong" in its menu (iPhone) sets `wrong` in `history.json`: what it should have said, or empty. `python3 Tests/faceoff/week.py <history.json> [<iPhone history.json>]` counts the last 7 days and lists the marked ones. `Tests/faceoff/*.tsv` are everyday sentences to speak; `score.py` there compares by meaning.

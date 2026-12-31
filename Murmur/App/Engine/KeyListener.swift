@@ -9,7 +9,7 @@ let log = Logger(subsystem: "app.murmur.mac", category: "app")
 final class KeyListener: @unchecked Sendable {
     enum Role { case talk, edit }
     struct Shared {
-        var talk = TalkKey.rightOption, edit: TalkKey?, down: Role?, recording = false
+        var talk = TalkKey.rightOption, edit: TalkKey?, down: Role?, recording = false, prompts = true
         func role(_ code: Int64) -> (Role, UInt64)? { code == talk.keyCode ? (.talk, talk.flag) : code == edit?.keyCode ? (.edit, edit!.flag) : nil }
     }
     private let shared = OSAllocatedUnfairLock(initialState: Shared())
@@ -19,9 +19,10 @@ final class KeyListener: @unchecked Sendable {
     var onEvent: (@MainActor (KeyGesture.Event, Role?, TimeInterval) -> Void)?
     var onPasteLast: (@MainActor () -> Void)?
     var onAddWord: (@MainActor () -> Void)?
+    var onPrompt: (@MainActor () -> Void)?
 
     var isRunning: Bool { tap.map { CGEvent.tapIsEnabled(tap: $0) } ?? false }
-    func use(_ talk: TalkKey, edit: TalkKey?) { shared.withLock { $0.talk = talk; $0.edit = edit; $0.down = nil } }
+    func use(_ talk: TalkKey, edit: TalkKey?, prompts: Bool) { shared.withLock { $0.talk = talk; $0.edit = edit; $0.prompts = prompts; $0.down = nil } }
     /// While true, Esc cancels the dictation instead of reaching the app.
     func setRecording(_ on: Bool) { shared.withLock { $0.recording = on } }
 
@@ -82,6 +83,13 @@ final class KeyListener: @unchecked Sendable {
             return true
         }
         let s = shared.withLock { $0 }
+        // ⌥2 writes a prompt. With the right ⌥ it has started a recording, which has to go first.
+        if code == 19, s.prompts, f.contains(.maskAlternate), f.isDisjoint(with: [.maskCommand, .maskControl, .maskShift]) {
+            guard event.getIntegerValueField(.keyboardEventAutorepeat) == 0 else { return true }
+            if s.recording || s.down != nil { send(.otherKey, now) }
+            DispatchQueue.main.async { MainActor.assumeIsolated { self.onPrompt?() } }
+            return true
+        }
         guard s.recording || s.down != nil else { return false }
         if code == 53, s.recording { send(.escape, now); return true }
         send(.otherKey, now)

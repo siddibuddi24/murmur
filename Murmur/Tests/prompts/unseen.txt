@@ -1,0 +1,20 @@
+write a breakup text but like a nice one, we've been dating for two months, she didn't do anything wrong I'm just not feeling it, don't say it's not you it's me
+I need a python function that takes a list of dates as strings and gives me back the longest streak of days in a row, some of them might be duplicates, no pandas
+explain what an API is to my grandpa, he was a mailman so maybe use that
+help me negotiate my rent, they wanna raise it from 1400 to 1650, I've been here three years and never paid late, similar places nearby are like 1500, write me an email to the landlord
+make me a grocery list for the week, two people, one of us is vegetarian and the other one's allergic to peanuts, 80 dollars tops, we have rice and eggs already
+the images on my website load super slow, it's a Next.js site on Vercel, they're like 5 megabyte PNGs, what's the easiest way to fix it, I don't wanna redo the whole site
+what should I ask at the end of a job interview, it's for a data analyst thing at a hospital, give me five and say why each one is good
+can you make a logo idea for my podcast, it's called Night Shift, it's about people who work overnight, dark blue and yellow, simple, no microphones cause everyone does that
+turn my notes into a one page study guide, the test is on chapters 4 through 7, bold the key terms and put the formulas at the top
+I keep getting a 403 when I call the Stripe API from my server, the key works in Postman, I'm using Node 22, tell me the likely causes in order and don't just say check your key
+write a bedtime story for my 4 year old niece Zoe, she's into dinosaurs and she's scared of the dark, happy ending, like five minutes to read
+should I take the job in Seattle or stay in Dallas, Seattle pays 20000 more but my whole family's here and rent is way higher there, ask me questions before you answer
+review my pull request, look mostly at the auth changes, be blunt, ignore formatting, and list the problems by how bad they are
+make a packing list for Iceland in February, ten days, we're camping in a van, carry on only
+I wanna start running but my shins hurt every time, I'm 24 and kinda overweight, how do I ease into it, give me an eight week plan
+write a yelp review for Tony's Pizza, the crust was amazing but we waited 50 minutes, be fair, four stars, short
+convert this recipe to serve 12 instead of 4 and put everything in grams, keep the oven temperature the same
+so my landlord kept my 900 dollar deposit and said it was for cleaning, but I have pictures of the place being clean, I'm in Ohio, what are my options and what should I do first
+come up with a team name for our fantasy football league, my best player is Josh Allen, make it a pun, ten options, nothing dirty my boss is in the league
+refactor UserStore.swift so it uses async await instead of callbacks, keep the public functions the same, and don't touch the tests, run them when you're done

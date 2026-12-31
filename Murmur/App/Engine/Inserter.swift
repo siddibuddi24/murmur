@@ -85,13 +85,39 @@ import MurmurCore
         await paste(new)
     }
 
+    /// Whether `text` sits right before the cursor, as it does after a dictation. `keep` leaves it selected.
+    func select(before text: String, keep: Bool) -> Bool {
+        let n = (text as NSString).length
+        if NSApp.isActive {
+            guard let v = NSApp.keyWindow?.firstResponder as? NSTextView, v.isEditable else { return false }
+            let r = v.selectedRange(), s = NSRange(location: r.location - n, length: n)
+            guard r.length == 0, s.location >= 0, (v.string as NSString).substring(with: s) == text else { return false }
+            if keep { v.setSelectedRange(s) }; return true
+        }
+        guard let app = NSWorkspace.shared.frontmostApplication, !Self.terminals.contains(app.bundleIdentifier ?? "") else { return false }
+        let root = AXUIElementCreateApplication(app.processIdentifier); AXUIElementSetMessagingTimeout(root, 0.25)
+        guard let e: AXUIElement = Self.value(root, kAXFocusedUIElementAttribute), let v: AXValue = Self.value(e, kAXSelectedTextRangeAttribute) else { return false }
+        AXUIElementSetMessagingTimeout(e, 0.25)
+        var r = CFRange(); guard AXValueGetValue(v, .cfRange, &r), r.length == 0, r.location >= n else { return false }
+        var s = CFRange(location: r.location - n, length: n)
+        guard let range = AXValueCreate(.cfRange, &s) else { return false }
+        AXUIElementSetAttributeValue(e, kAXSelectedTextRangeAttribute as CFString, range)
+        let found = (Self.value(e, kAXSelectedTextAttribute) as String?) == text
+        if found, keep { return true }
+        // Left selected, it would vanish at the next key press.
+        if let back = AXValueCreate(.cfRange, &r) { AXUIElementSetAttributeValue(e, kAXSelectedTextRangeAttribute as CFString, back) }
+        return found
+    }
+    /// Text on screen there can be selected but not changed, and pasted lines could run as commands.
+    private static let terminals: Set<String> = ["com.apple.Terminal", "com.googlecode.iterm2", "dev.warp.Warp-Stable", "com.mitchellh.ghostty", "net.kovidgoyal.kitty", "org.alacritty", "com.github.wez.wezterm"]
+
     /// Puts `new` where `old` is selected. False means it was copied instead.
     func replace(_ old: String, with new: String) async -> Bool {
         if NSApp.isActive {
             guard let v = NSApp.keyWindow?.firstResponder as? NSTextView, v.isEditable, (v.string as NSString).substring(with: v.selectedRange()) == old else { copy(new); return false }
             v.insertText(new, replacementRange: v.selectedRange()); return true
         }
-        guard let app = NSWorkspace.shared.frontmostApplication else { copy(new); return false }
+        guard let app = NSWorkspace.shared.frontmostApplication, !Self.terminals.contains(app.bundleIdentifier ?? "") else { copy(new); return false }
         let root = AXUIElementCreateApplication(app.processIdentifier); AXUIElementSetMessagingTimeout(root, 0.25)
         if let e: AXUIElement = Self.value(root, kAXFocusedUIElementAttribute) {
             // Text on a web page can be selected but not changed.
@@ -105,6 +131,10 @@ import MurmurCore
     private static func isText(_ e: AXUIElement) -> Bool { (value(e, kAXRoleAttribute) as String?).map { [kAXTextFieldRole, kAXTextAreaRole].contains($0) } ?? false }
     /// For the rehearsal only.
     static func selectAll() { press(0) }
+    static func promptKeys(right: Bool) {
+        let source = CGEventSource(stateID: .hidSystemState), alt = CGEventFlags(rawValue: CGEventFlags.maskAlternate.rawValue | (right ? 0x40 : 0x20)), k: CGKeyCode = right ? 61 : 58
+        for (key, down, flags) in [(k, true, alt), (19, true, alt), (19, false, alt), (k, false, [])] as [(CGKeyCode, Bool, CGEventFlags)] { let e = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: down); e?.flags = flags; e?.post(tap: .cghidEventTap) }
+    }
     /// Undoes the last change, but only in the app it was made in.
     func undo(in app: pid_t?) -> Bool {
         guard let app, NSWorkspace.shared.frontmostApplication?.processIdentifier == app else { return false }

@@ -83,6 +83,7 @@ import SwiftUI
         add(menu, "Start hands-free", #selector(handsFree), on: !dictator.isPaused && dictator.micAllowed)
         add(menu, "Paste last dictation", #selector(pasteLast), "v", [.control, .command], on: dictator.history.last != nil && dictator.accessAllowed)
         add(menu, "Add selected word to dictionary", #selector(addSelection), "a", [.control, .command], on: dictator.accessAllowed)
+        if ApplePrompter.isAvailable { add(menu, "Turn into an AI prompt", #selector(makePrompt), settings.promptKey ? "2" : "", .option, on: dictator.accessAllowed) }
         let style = add(menu, "Style", nil); style.submenu = NSMenu()
         let auto = add(style.submenu!, "Match the app", #selector(matchApp)); auto.state = settings.styleByApp ? .on : .off
         for k in [nil] + StyleKind.allCases.map(Optional.some) {
@@ -106,6 +107,7 @@ import SwiftUI
     }
     @objc private func handsFree() { dictator.startHandsFree() }
     @objc private func addSelection() { dictator.addSelection() }
+    @objc private func makePrompt() { dictator.makePrompt() }
     @objc private func pasteLast() { dictator.pasteLast() }
     @objc private func pickMicrophone(_ i: NSMenuItem) { settings.microphone = i.representedObject as? String ?? "" }
     @objc private func matchApp() { settings.styleByApp = true }

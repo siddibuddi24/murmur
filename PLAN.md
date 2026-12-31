@@ -1,7 +1,12 @@
 # Murmur: build plan
 
 A private, free, on-device dictation app for Mac and iPhone.
-Status (2026-12-28): all eight milestones are built (1.0 on both). What is left is daily use and fixing what it turns up.
+Status (2026-12-28): all eight milestones are built. What is left is daily use and fixing what it turns up.
+
+AI prompts, added on 2026-12-31 in 1.1.0, Mac only (see Murmur/README.md):
+- ⌥2 turns selected text, or the last dictation, into a clear prompt. Wispr Flow calls this Prompt Engineer. It was missing from this plan and from the list of what was left out.
+- Three sets of 20 typed requests, each new when it was first run: 17, 17 and 19 came out with nothing important lost or changed. What went wrong in each set was fixed before the next. Nothing was made up in any of them. About 1 second each.
+- Remaining: a detail can still get lost, a line is sometimes said twice, and languages other than English are mostly left alone.
 
 Polish and face-off, as built (see Murmur/README.md):
 - The side-by-side with Wispr Flow was skipped, so there is no claim about which is better.

@@ -34,6 +34,7 @@ struct PillView: View {
             }.padding(.horizontal, 6)
         case .writing: words("Writing…").padding(.horizontal, 22)
         case .editing: words("Changing…").padding(.horizontal, 22)
+        case .prompting: words("Writing your prompt…").padding(.horizontal, 22)
         case .note(let s): words(s).padding(.horizontal, 22)
         case .offer(let s, let action, let offer):
             HStack(spacing: 14) {

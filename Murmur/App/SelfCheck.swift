@@ -11,6 +11,7 @@ import SwiftUI
         if args.first == "--words", args.count == 3 { Task { do { try await words(args[1], args[2]) } catch { print("FAILED \(error)"); exit(1) }; exit(0) }; return }
         if args.first == "--clean", args.count == 3 { Task { do { try await clean(args[1], args[2]) } catch { print("FAILED \(error)"); exit(1) }; exit(0) }; return }
         if args.first == "--edits", args.count == 2 { Task { do { try await edits(args[1]) } catch { print("FAILED \(error)"); exit(1) }; exit(0) }; return }
+        if args.first == "--prompts", args.count == 2 { Task { do { try await prompts(args[1]) } catch { print("FAILED \(error)"); exit(1) }; exit(0) }; return }
         if args.first == "--sync", args.count == 2 { sync(in: URL(filePath: args[1], directoryHint: .isDirectory)); return }
         guard let first = args.first else { print("--check <folder> [clips]"); exit(2) }
         let out = URL(filePath: first, directoryHint: .isDirectory)
@@ -83,6 +84,14 @@ import SwiftUI
             print("\(Int(-t.timeIntervalSinceNow * 1000)) ms | heard: \(how) | \(p[1].prefix(70))\n    -> \(out.debugDescription)")
         }
     }
+    /// Rambled requests, one per line, to finished prompts.
+    static func prompts(_ list: String) async throws {
+        for line in try String(contentsOfFile: list, encoding: .utf8).split(separator: "\n").map(String.init) {
+            let t = Date(); var out: String
+            do { out = try await Prompts.run(line.replacingOccurrences(of: "\\n", with: "\n")) { try await ApplePrompter.write($0) } } catch { out = "LEFT ALONE (\(error))" }
+            print("### \(line)\n[\(Int(-t.timeIntervalSinceNow * 1000)) ms]\n\(out)\n")
+        }
+    }
     static func samples(_ url: URL) throws -> [Float] {
         let f = try AVAudioFile(forReading: url), to = AVAudioFormat(standardFormatWithSampleRate: Recorder.rate, channels: 1)!
         let from = AVAudioPCMBuffer(pcmFormat: f.processingFormat, frameCapacity: AVAudioFrameCount(f.length))!; try f.read(into: from)
@@ -115,13 +124,13 @@ import SwiftUI
         styleScreens(d, out)
         d.preview(pill: .hidden, items: []); nav.page = .home; draw(MainView(dictator: d, sync: sync, nav: nav), 1040, 700, false, out, "home-empty")
         let l: [Float] = [0.1, 0.4, 0.7, 0.5, 0.9, 0.3, 0.6, 1, 0.5, 0.8, 0.2, 0.6, 0.9, 0.35, 0.6, 0.1]
-        let pills: [(String, Dictator.Pill)] = [("listening", .listening), ("asking", .asking), ("editing", .editing), ("changed", .offer("Changed", "Undo", .undoEdit)), ("handsfree", .handsFree(Date(timeIntervalSinceNow: -12))), ("writing", .writing), ("copied", .note("No text box here. Copied instead.")), ("cancelled", .offer("Cancelled", "Undo", .undo)), ("micoff", .offer("Microphone is off", "Fix", .fixMicrophone))]
+        let pills: [(String, Dictator.Pill)] = [("listening", .listening), ("asking", .asking), ("editing", .editing), ("changed", .offer("Changed", "Undo", .undoEdit)), ("prompting", .prompting), ("prompt", .offer("Prompt ready", "Undo", .undoEdit)), ("prompt-copied", .note("Prompt copied. Paste it with ⌘V.")), ("handsfree", .handsFree(Date(timeIntervalSinceNow: -12))), ("writing", .writing), ("copied", .note("No text box here. Copied instead.")), ("cancelled", .offer("Cancelled", "Undo", .undo)), ("micoff", .offer("Microphone is off", "Fix", .fixMicrophone))]
         for (n, p) in pills { d.preview(pill: p, levels: l); draw(PillView(dictator: d), 440, 120, false, out, "pill-" + n) }
     }
     /// Murmur --rehearse <folder>: drop dictate.wav or edit.wav in it and the running
     /// app acts as if that had just been said. Keeps its own data in the same folder.
     /// seed.txt replaces everything in the front text box, "undo" presses the pill's
-    /// button and "read" writes what the box holds now to got.txt.
+    /// button, "keys" presses ⌥2 and "read" writes what the box holds now to got.txt.
     static var rehearsal: URL? {
         guard let i = CommandLine.arguments.firstIndex(of: "--rehearse"), i + 1 < CommandLine.arguments.count else { return nil }
         return URL(filePath: CommandLine.arguments[i + 1], directoryHint: .isDirectory)
@@ -133,7 +142,7 @@ import SwiftUI
                 guard d.model == .ready, FileManager.default.fileExists(atPath: f.path), let s = try? samples(f) else { continue }
                 try? FileManager.default.removeItem(at: f); d.hearForTest(s, edit: edit)
             }
-            for name in ["seed.txt", "undo", "read"] {
+            for name in ["seed.txt", "undo", "keys", "read"] {
                 let f = folder.appending(path: name)
                 guard let s = try? String(contentsOf: f, encoding: .utf8) else { continue }
                 try? FileManager.default.removeItem(at: f)

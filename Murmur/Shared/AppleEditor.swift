@@ -41,8 +41,10 @@ enum AppleEditor {
     struct TooSlow: Error {}
     static func edit(_ instruction: String, _ text: String, limit: Duration = .seconds(20)) async throws -> String {
         let warm: LanguageModelSession? = ready.withLock { r in let w = r; r = nil; return w }
-        let s: LanguageModelSession = warm ?? session()
-        let options = GenerationOptions(sampling: .greedy), prompt = ask(instruction, text)
+        return try await answer(warm ?? session(), ask(instruction, text), limit: limit)
+    }
+    static func answer(_ s: LanguageModelSession, _ prompt: String, limit: Duration = .seconds(20)) async throws -> String {
+        let options = GenerationOptions(sampling: .greedy)
         let (results, sink) = AsyncStream.makeStream(of: Result<String, Error>.self)
         let work = Task { do { let r = try await s.respond(to: prompt, options: options); sink.yield(.success(r.content)) } catch { sink.yield(.failure(error)) } }
         let clock = Task { try? await Task.sleep(for: limit); sink.yield(.failure(TooSlow())) }

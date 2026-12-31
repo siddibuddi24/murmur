@@ -30,6 +30,8 @@ Hold a key, talk, let go, and clean text appears at the cursor. On the iPhone, a
 
 ![The small pill while listening, writing and after a change](docs/images/pill.png)
 
+**Turns rambling into an AI prompt (Mac).** Talk through what you want, then press Option+2. It becomes a clear request with your context and requirements sorted into lists. It only uses what you said, so it won't add ideas of its own.
+
 **Stays in sync.** Words, snippets and styles go between your Mac and iPhone over your own Wi-Fi, encrypted.
 
 ## Build

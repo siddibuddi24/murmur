@@ -23,6 +23,8 @@ enum TalkKey: String, CaseIterable {
     var handsFree: Bool { didSet { d.set(handsFree, forKey: "handsFree") } }
     /// Held to change selected text. Nil turns that off.
     var editKey: TalkKey? { didSet { d.set(editKey?.rawValue ?? "off", forKey: "editKey") } }
+    /// ⌥2 turns selected text, or the last dictation, into an AI prompt.
+    var promptKey: Bool { didSet { d.set(promptKey, forKey: "promptKey") } }
     /// Core Audio's ID for the chosen microphone; empty follows the Mac.
     var microphone: String { didSet { d.set(microphone, forKey: "microphone") } }
     var sound: Bool { didSet { d.set(sound, forKey: "sound") } }
@@ -50,6 +52,7 @@ enum TalkKey: String, CaseIterable {
         talkKey = TalkKey(rawValue: d.string(forKey: "talkKey") ?? "") ?? .rightOption
         let key = TalkKey(rawValue: d.string(forKey: "talkKey") ?? "") ?? .rightOption
         editKey = d.string(forKey: "editKey").map { TalkKey(rawValue: $0) } ?? (key == .rightCommand ? .rightOption : .rightCommand)
+        promptKey = d.object(forKey: "promptKey") as? Bool ?? true
         styleByApp = d.object(forKey: "styleByApp") as? Bool ?? true
         appStyles = d.dictionary(forKey: "appStyles") as? [String: String] ?? [:]
         styleElsewhere = StyleKind(rawValue: d.string(forKey: "styleElsewhere") ?? "")
